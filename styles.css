@@ -316,30 +316,4 @@ button:hover:not(:disabled) { background: var(--yellow-hover); }
   border-radius: 20px; padding: 22px; text-align: center;
 }
 .total-big { font-size: 1.8rem; font-weight: 900; color: var(--coral); margin: 8px 0 12px; }
-.qr-img { width: 200px; aspect-ratio: 1 / 1; object-fit: contain; margin: 0 auto 10px; display: block; }
-
-@media (max-width: 1024px) {
-  .grid, #catalog { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-@media (max-width: 700px) and (orientation: portrait) {
-  .grid, #catalog { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .product-card { padding: 10px; }
-  .product-card img { height: 125px; }
-  .product-card h3 { font-size: 0.9rem; }
-  .checkout-layout, .product-detail, .footer-grid { grid-template-columns: 1fr; }
-  .poster-banner { border-radius: 14px; background: var(--bg); }
-  .poster-slide {
-    height: auto;
-    aspect-ratio: 16 / 9;
-    max-height: none;
-    background: transparent;
-  }
-  .poster-img { object-fit: cover; }
-  .poster-overlay { padding: 12px; }
-  .poster-overlay h2 { font-size: 1rem; }
-  .poster-overlay p { font-size: 0.76rem; }
-  .promo-dots { right: 10px; bottom: 8px; gap: 5px; }
-  .promo-dot { width: 8px; height: 8px; }
-  .promo-dot.is-active { width: 20px; }
-}
+.qr-img { width: 200px; aspect-ratio: 1
