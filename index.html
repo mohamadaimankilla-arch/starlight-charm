@@ -6,9 +6,9 @@
   <title>Starlight Charm — Kraf Pipe Cleaner</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
+<body data-page="home">
   <div class="top-promo">
-    Kraf buatan tangan pipe cleaner — bayar pantas guna DuitNow QR &amp; semak status terus.
+    Kraf buatan tangan pipe cleaner — klik produk untuk lihat &amp; beli terus dengan DuitNow QR.
   </div>
 
   <header class="site-header">
@@ -17,108 +17,57 @@
         <span class="brand-logo">SC</span>
         <div>
           <h1>Starlight Charm</h1>
-          <p class="tagline">Kraftangan ceria untuk hadiah, bunga mini &amp; aksesori budak-budak.</p>
+          <p class="tagline">Kraftangan ceria untuk hadiah, bunga mini &amp; aksesori.</p>
         </div>
       </div>
       <nav class="nav-links" aria-label="Navigasi utama">
-        <a href="#promo-section">Promo</a>
-        <a href="#catalog-section">Latest</a>
-        <a href="#cart-section">Troli</a>
-        <a href="#order-section">Beli</a>
-        <a href="#lookup-section">Semak</a>
+        <a href="./index.html">Home</a>
+        <a href="./index.html#catalog-section">Produk</a>
+        <a href="./checkout.html">Troli (<span id="navCartCount">0</span>)</a>
+        <a href="./index.html#lookup-section">Semak</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="hero-banner">
-      <div>
-        <span class="pill">New Launches</span>
-        <h2>Kraf Comel, Warna-Warni &amp; Siap Hadiah</h2>
-        <p>Pilih koleksi terbaru kami di bawah, tambah ke troli, dan imbas DuitNow QR selepas hantar order.</p>
-      </div>
-      <div class="perks-grid">
-        <div class="perk"><strong>Handmade</strong><span>Dibentuk satu per satu</span></div>
-        <div class="perk"><strong>Playful</strong><span>Warna terang &amp; ceria</span></div>
-        <div class="perk"><strong>Gift Ready</strong><span>Sesuai untuk majlis</span></div>
-        <div class="perk"><strong>DuitNow QR</strong><span>Semak status mudah</span></div>
-      </div>
-    </section>
-
-    <!-- Auto-slide 3 banner promo melintang -->
-    <section class="promo-carousel" id="promo-section" aria-label="Promosi Starlight Charm">
-      <div class="promo-track" id="promoTrack">
-        <article class="promo-slide" style="--slide-bg:#0d2f5a; --slide-accent:#ffbe1a;">
-          <img src="./bouquet.jpg" alt="Promo Mini Bouquet" />
-          <div class="promo-copy">
-            <span class="promo-tag">Promo #1</span>
-            <h3>Kombo Hadiah Mini Bouquet</h3>
-            <p>Sesuai untuk hari jadi, guru &amp; kejutan kampus — stok terhad.</p>
+    <!-- Poster banner penuh gaya melintang (letak gambar poster kau di ./promo-banner.jpg) -->
+    <section class="poster-banner" aria-label="Poster Promosi Starlight Charm">
+      <div class="poster-track" id="promoTrack">
+        <div class="poster-slide">
+          <img src="./promo-banner.jpg" alt="Poster Starlight Charm" class="poster-img" />
+          <div class="poster-overlay">
+            <span class="pill">Promo Khas</span>
+            <h2>Starlight Charm — Kraf Pipe Cleaner</h2>
+            <p>Pilih produk di bawah, tekan untuk tambah ke troli &amp; isi alamat sekali bayar.</p>
           </div>
-        </article>
-
-        <article class="promo-slide" style="--slide-bg:#17457e; --slide-accent:#ff5a5f;">
-          <img src="./gift-box.jpg" alt="Promo Party Gift Set" />
-          <div class="promo-copy">
-            <span class="promo-tag">Promo #2</span>
-            <h3>Party Gift Set (3x) Jimat</h3>
-            <p>Satu kotak siap untuk majlis kanak-kanak &amp; door gift.</p>
+        </div>
+        <div class="poster-slide">
+          <img src="./bouquet.jpg" alt="Mini Bouquet Promo" class="poster-img" />
+          <div class="poster-overlay">
+            <span class="pill">Gift Ready</span>
+            <h2>Mini Bouquet &amp; Party Gift Set</h2>
+            <p>Sesuai untuk hadiah kampus, hari jadi &amp; majlis sekolah.</p>
           </div>
-        </article>
-
-        <article class="promo-slide" style="--slide-bg:#164078; --slide-accent:#2b8cbe;">
-          <img src="./tulip.jpg" alt="Promo Tulip Keychain" />
-          <div class="promo-copy">
-            <span class="promo-tag">Promo #3</span>
-            <h3>Keychain &amp; Hairpin Ceria</h3>
-            <p>Tambah ke troli, isi alamat, dan bayar terus melalui DuitNow QR.</p>
+        </div>
+        <div class="poster-slide">
+          <img src="./gift-box.jpg" alt="Party Gift Set Promo" class="poster-img" />
+          <div class="poster-overlay">
+            <span class="pill">DuitNow QR</span>
+            <h2>Tempah Pantas &amp; Semak Status</h2>
+            <p>Simpan Order ID selepas bayar untuk semak di bahagian Semak.</p>
           </div>
-        </article>
+        </div>
       </div>
-      <div class="promo-dots" id="promoDots" aria-label="Penunjuk slide promo"></div>
+      <div class="promo-dots" id="promoDots"></div>
     </section>
 
     <section class="card" id="catalog-section">
       <div class="section-head">
-        <h2>Latest Launches</h2>
-        <span class="badge-soft">Koleksi Terkini</span>
+        <h2>Koleksi Produk</h2>
+        <span class="badge-soft">15 Item — Tekan untuk beli</span>
       </div>
       <div class="grid" id="catalog"></div>
     </section>
-
-    <div class="checkout-layout">
-      <section class="card" id="cart-section">
-        <h2>Troli Anda</h2>
-        <div id="cartItems" class="muted">Belum ada barang dipilih.</div>
-        <div class="total-bar">
-          <span>Jumlah Perlu Bayar</span>
-          <strong id="cartTotalText">RM0.00</strong>
-        </div>
-      </section>
-
-      <section class="card" id="order-section">
-        <h2>Maklumat Pembeli</h2>
-        <form id="orderForm">
-          <label for="nama">Nama</label>
-          <input id="nama" name="nama" type="text" required placeholder="Contoh: Aiman" />
-
-          <label for="telefon">No. Telefon</label>
-          <input id="telefon" name="telefon" type="tel" required placeholder="01X-XXXXXXX" />
-
-          <label for="alamat">Alamat Penghantaran / Pickup</label>
-          <textarea
-            id="alamat"
-            name="alamat"
-            rows="3"
-            required
-            placeholder="Contoh: Blok A / Kolej Matrikulasi atau alamat penuh"
-          ></textarea>
-
-          <button type="submit">Beli Sekarang &amp; Papar DuitNow QR</button>
-          <div id="formStatus" class="status"></div>
-        </form>
-      </section>
-    </div>
 
     <section class="card" id="lookup-section">
       <h2>Semak Status Order</h2>
@@ -140,29 +89,13 @@
       <div>
         <h4>Alamat &amp; Operasi</h4>
         <p>Kolej Matrikulasi / Kuala Lipis, Pahang, Malaysia</p>
-        <p>Pickup &amp; COD mengikut jadual kampus</p>
       </div>
       <div>
-        <h4>Maklumat Syarikat</h4>
-        <p>Pembayaran: DuitNow QR (Semakan Manual)</p>
-        <p>Rujukan ID: Format SC-YYMMDD-HHMMSS</p>
+        <h4>Pembayaran</h4>
+        <p>DuitNow QR (Semakan Manual)</p>
       </div>
     </div>
   </footer>
-
-  <div id="paymentModal" class="modal-backdrop" hidden>
-    <div class="modal-box">
-      <h3>Imbas DuitNow QR</h3>
-      <p class="muted">Order ID: <strong id="orderIdText">-</strong></p>
-      <div id="paymentTotalText" class="total-big">RM0.00</div>
-      <img src="./duitnow-qr.jpg" alt="DuitNow QR Starlight Charm" class="qr-img" />
-      <p class="muted">Pastikan jumlah bayaran sama sebelum tekan sahkan.</p>
-      <button id="confirmPaidBtn" type="button">Saya Sudah Bayar</button>
-      <button id="checkStatusBtn" type="button" class="btn-secondary">Semak Status Bayaran</button>
-      <div id="paidStatus" class="status"></div>
-      <button id="closeModalBtn" type="button" class="btn-secondary">Tutup</button>
-    </div>
-  </div>
 
   <script src="./app.js"></script>
 </body>
