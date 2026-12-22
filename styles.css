@@ -336,17 +336,17 @@ button:hover:not(:disabled) { background: var(--yellow-hover); }
   .product-card h3 { font-size: 0.9rem; }
   .checkout-layout, .product-detail, .footer-grid { grid-template-columns: 1fr; }
 
-  .poster-banner { border-radius: 14px; background: transparent; }
+  .poster-banner { border-radius: 14px; background: var(--bg); }
   .poster-slide {
     height: auto;
-    aspect-ratio: 16 / 10;
-    min-height: 190px;
-    max-height: 235px;
+    aspect-ratio: 16 / 9;
+    min-height: 150px;
+    max-height: 175px;
     background: transparent;
   }
   .poster-img {
-    object-fit: cover;
-    object-position: 22% center;
+    object-fit: contain;
+    object-position: center;
   }
   .poster-overlay { padding: 12px; }
   .poster-overlay h2 { font-size: 1rem; }
