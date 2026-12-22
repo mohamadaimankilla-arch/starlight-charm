@@ -1,60 +1,61 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Starlight Charm — Kraf Pipe Cleaner</title>
+  <title>Starlight Charm — Pipe Cleaner Crafts</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body data-page="home">
   <div class="top-promo">
-    Kraf buatan tangan pipe cleaner — klik produk untuk lihat &amp; beli terus dengan DuitNow QR.
+    Handmade pipe cleaner crafts — fast DuitNow QR checkout &amp; live order lookup.
   </div>
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <div class="brand">
-        <span class="brand-logo">SC</span>
+      <a class="brand" href="./index.html">
+        <span class="brand-logo">
+          <img
+            src="./store-profile.jpg"
+            alt="Starlight Charm store profile"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+          />
+          <span class="brand-fallback" style="display:none;">SC</span>
+        </span>
         <div>
-          <h1>Starlight Charm</h1>
-          <p class="tagline">Kraftangan ceria untuk hadiah, bunga mini &amp; aksesori.</p>
+          <h1 class="brand-title">Starlight Charm</h1>
+          <p class="tagline">Playful bouquets, charms &amp; gift sets.</p>
         </div>
-      </div>
-      <nav class="nav-links" aria-label="Navigasi utama">
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
         <a href="./index.html">Home</a>
-        <a href="./index.html#catalog-section">Produk</a>
-        <a href="./checkout.html">Troli (<span id="navCartCount">0</span>)</a>
-        <a href="./index.html#lookup-section">Semak</a>
+        <a href="./index.html#catalog-section">Products</a>
+        <a href="./checkout.html">Cart (<span id="navCartCount">0</span>)</a>
+        <a href="./orders.html">Orders</a>
       </nav>
     </div>
   </header>
 
   <main class="wrap">
-    <!-- Poster banner penuh gaya melintang (letak gambar poster kau di ./promo-banner.jpg) -->
-    <section class="poster-banner" aria-label="Poster Promosi Starlight Charm">
+    <section class="poster-banner" aria-label="Starlight Charm promotions">
       <div class="poster-track" id="promoTrack">
         <div class="poster-slide">
-          <img src="./promo-banner.jpg" alt="Poster Starlight Charm" class="poster-img" />
-          <div class="poster-overlay">
-            <span class="pill">Promo Khas</span>
-            <h2>Starlight Charm — Kraf Pipe Cleaner</h2>
-            <p>Pilih produk di bawah, tekan untuk tambah ke troli &amp; isi alamat sekali bayar.</p>
-          </div>
+          <img src="./promo-banner.jpg" alt="Starlight Charm 20% Off Promo" class="poster-img" />
         </div>
         <div class="poster-slide">
-          <img src="./bouquet.jpg" alt="Mini Bouquet Promo" class="poster-img" />
+          <img src="./bouquet.jpg" alt="Mini Bouquet Gift Set" class="poster-img" />
           <div class="poster-overlay">
             <span class="pill">Gift Ready</span>
-            <h2>Mini Bouquet &amp; Party Gift Set</h2>
-            <p>Sesuai untuk hadiah kampus, hari jadi &amp; majlis sekolah.</p>
+            <h2>Mini Bouquet Bundles</h2>
+            <p>Handcrafted floral stems for birthdays, graduations &amp; campus surprises.</p>
           </div>
         </div>
         <div class="poster-slide">
-          <img src="./gift-box.jpg" alt="Party Gift Set Promo" class="poster-img" />
+          <img src="./gift-box.jpg" alt="Party Gift Set" class="poster-img" />
           <div class="poster-overlay">
-            <span class="pill">DuitNow QR</span>
-            <h2>Tempah Pantas &amp; Semak Status</h2>
-            <p>Simpan Order ID selepas bayar untuk semak di bahagian Semak.</p>
+            <span class="pill">Value Pack</span>
+            <h2>Party Gift Set (3x)</h2>
+            <p>Tap any item below, add to cart, enter your address &amp; pay via DuitNow QR.</p>
           </div>
         </div>
       </div>
@@ -63,19 +64,10 @@
 
     <section class="card" id="catalog-section">
       <div class="section-head">
-        <h2>Koleksi Produk</h2>
-        <span class="badge-soft">15 Item — Tekan untuk beli</span>
+        <h2>Latest Launches</h2>
+        <span class="badge-soft">15 Items — Tap to view</span>
       </div>
       <div class="grid" id="catalog"></div>
-    </section>
-
-    <section class="card" id="lookup-section">
-      <h2>Semak Status Order</h2>
-      <div class="lookup-row">
-        <input id="lookupOrderId" type="text" placeholder="Contoh: SC-261222-191142" />
-        <button id="lookupBtn" type="button" class="btn-inline">Semak</button>
-      </div>
-      <div id="lookupStatus" class="status"></div>
     </section>
   </main>
 
@@ -84,15 +76,15 @@
     <div class="wrap footer-grid">
       <div>
         <h3>Starlight Charm</h3>
-        <p>Studio mini kraftangan pipe cleaner untuk projek JSK &amp; tempahan terus.</p>
+        <p>Handmade pipe cleaner studio for gifts, charms &amp; custom orders.</p>
       </div>
       <div>
-        <h4>Alamat &amp; Operasi</h4>
-        <p>Kolej Matrikulasi / Kuala Lipis, Pahang, Malaysia</p>
+        <h4>Location &amp; Pickup</h4>
+        <p>Kuala Lipis &amp; Matriculation Campus, Pahang, Malaysia</p>
       </div>
       <div>
-        <h4>Pembayaran</h4>
-        <p>DuitNow QR (Semakan Manual)</p>
+        <h4>Payment &amp; Support</h4>
+        <p>DuitNow QR (Manual verification)</p>
       </div>
     </div>
   </footer>
