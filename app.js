@@ -45,49 +45,6 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-function getThumbHtml(item) {
-  const safeName = escapeHtml(item.name);
-  const safeTag = escapeHtml(item.tag);
-  const fallbackHtml = `
-    <div style="
-      height:132px;
-      border-radius:14px;
-      background:linear-gradient(135deg, ${item.color}26, #eef3fa);
-      border:2px dashed ${item.color}88;
-      display:flex;
-      flex-direction:column;
-      align-items:center;
-      justify-content:center;
-      gap:6px;
-      color:#0d2f5a;
-      font-weight:800;
-    ">
-      <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-        <circle cx="24" cy="24" r="10" fill="${item.color}" />
-        <circle cx="24" cy="9" r="5" fill="#ffbe1a" />
-        <circle cx="24" cy="39" r="5" fill="#ffbe1a" />
-        <circle cx="9" cy="24" r="5" fill="#0d2f5a" />
-        <circle cx="39" cy="24" r="5" fill="#0d2f5a" />
-      </svg>
-      <span style="font-size:0.75rem;padding:2px 8px;border-radius:999px;background:#fff;color:${item.color};">${safeTag}</span>
-    </div>
-  `;
-
-  if (!item.img) return fallbackHtml;
-
-  return `
-    <div class="thumb-wrap">
-      <img
-        src="${item.img}"
-        alt="${safeName}"
-        loading="lazy"
-        onerror="this.parentElement.outerHTML = decodeURIComponent('${encodeURIComponent(fallbackHtml)}')"
-      />
-      <span class="thumb-tag" style="color:${item.color};">${safeTag}</span>
-    </div>
-  `;
-}
-
 function getTotal() {
   let sum = 0;
   for (const entry of cart.values()) sum += entry.item.price * entry.qty;
@@ -132,16 +89,60 @@ function renderCart() {
 function renderCatalog() {
   if (!catalogEl) return;
   catalogEl.innerHTML = "";
+
   for (const item of PRODUCTS) {
     const card = document.createElement("div");
     card.className = "card";
     card.style.borderTop = `6px solid ${item.color}`;
-    card.innerHTML = `
-      ${getThumbHtml(item)}
-      <h3>${escapeHtml(item.name)}</h3>
-      <div class="price">RM${item.price.toFixed(2)}</div>
-      <button type="button" data-add="${item.id}">Tambah ke Troli</button>
-    `;
+
+    const thumbWrap = document.createElement("div");
+    thumbWrap.className = "thumb-wrap";
+
+    const img = document.createElement("img");
+    img.src = item.img;
+    img.alt = item.name;
+    img.loading = "lazy";
+
+    const tag = document.createElement("span");
+    tag.className = "thumb-tag";
+    tag.style.color = item.color;
+    tag.textContent = item.tag;
+
+    img.addEventListener("error", () => {
+      thumbWrap.className = "thumb-fallback";
+      thumbWrap.style.border = `2px dashed ${item.color}88`;
+      thumbWrap.style.background = `linear-gradient(135deg, ${item.color}26, #eef3fa)`;
+      thumbWrap.innerHTML = `
+        <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="10" fill="${item.color}" />
+          <circle cx="24" cy="9" r="5" fill="#ffbe1a" />
+          <circle cx="24" cy="39" r="5" fill="#ffbe1a" />
+          <circle cx="9" cy="24" r="5" fill="#0d2f5a" />
+          <circle cx="39" cy="24" r="5" fill="#0d2f5a" />
+        </svg>
+        <span class="thumb-tag" style="color:${item.color};">${escapeHtml(item.tag)}</span>
+      `;
+    });
+
+    thumbWrap.appendChild(img);
+    thumbWrap.appendChild(tag);
+
+    const title = document.createElement("h3");
+    title.textContent = item.name;
+
+    const price = document.createElement("div");
+    price.className = "price";
+    price.textContent = `RM${item.price.toFixed(2)}`;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.dataset.add = item.id;
+    btn.textContent = "Tambah ke Troli";
+
+    card.appendChild(thumbWrap);
+    card.appendChild(title);
+    card.appendChild(price);
+    card.appendChild(btn);
     catalogEl.appendChild(card);
   }
 }
