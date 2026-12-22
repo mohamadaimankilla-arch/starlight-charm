@@ -1,5 +1,6 @@
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXiYwQR_LUyHH7eGRCUm_mP38YP1I2kIVMHfWTld8S0cJTaanZsPWMt_EX0FAVW0ci/exec";
 const CART_KEY = "starlight_charm_cart_v1";
+const HISTORY_KEY = "starlight_charm_orders_v1";
 
 const PRODUCTS = [
   { id: "tulip", name: "Tulip Keychain", price: 8.0, tag: "Bestseller", color: "#ff5a5f", img: "./tulip.jpg" },
@@ -19,6 +20,14 @@ const PRODUCTS = [
   { id: "gift-box", name: "Party Gift Set (3x)", price: 25.0, tag: "Value", color: "#1d4ed8", img: "./gift-box.jpg" }
 ];
 
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function readCart() {
   try { return JSON.parse(localStorage.getItem(CART_KEY) || "{}"); }
   catch { return {}; }
@@ -36,18 +45,40 @@ function updateNavCount() {
   el.textContent = String(totalQty);
 }
 
+function readHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); }
+  catch { return []; }
+}
+
+function saveOrderHistory(entry) {
+  const list = readHistory().filter((x) => x.orderId !== entry.orderId);
+  list.unshift(entry);
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+}
+
+function updateHistoryStatus(orderId, status) {
+  const list = readHistory().map((x) => (x.orderId === orderId ? { ...x, status } : x));
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(list));
+}
+
 function initPosterSlider() {
+  const banner = document.querySelector(".poster-banner");
   const track = document.getElementById("promoTrack");
   const dotsWrap = document.getElementById("promoDots");
-  if (!track || !dotsWrap) return;
+  if (!banner || !track || !dotsWrap) return;
+
   const slides = Array.from(track.children);
+  if (slides.length <= 1) return;
+
   let idx = 0;
+  let timer = null;
 
   const dots = slides.map((_, i) => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "promo-dot";
-    b.addEventListener("click", () => { idx = i; render(); });
+    b.setAttribute("aria-label", `Slide ${i + 1}`);
+    b.addEventListener("click", () => { idx = i; render(); restart(); });
     dotsWrap.appendChild(b);
     return b;
   });
@@ -57,8 +88,22 @@ function initPosterSlider() {
     dots.forEach((d, i) => d.classList.toggle("is-active", i === idx));
   }
 
+  function start() {
+    stop();
+    timer = setInterval(() => { idx = (idx + 1) % slides.length; render(); }, 3800);
+  }
+
+  function stop() {
+    if (timer !== null) { clearInterval(timer); timer = null; }
+  }
+
+  function restart() { stop(); start(); }
+
+  banner.addEventListener("mouseenter", stop);
+  banner.addEventListener("mouseleave", start);
+
   render();
-  setInterval(() => { idx = (idx + 1) % slides.length; render(); }, 3800);
+  start();
 }
 
 function renderHomeCatalog() {
@@ -66,8 +111,8 @@ function renderHomeCatalog() {
   if (!el) return;
   el.innerHTML = PRODUCTS.map((p) => `
     <a class="product-card" href="./product.html?id=${encodeURIComponent(p.id)}" style="border-top:5px solid ${p.color};">
-      <img src="${p.img}" alt="${p.name}" loading="lazy" />
-      <h3>${p.name}</h3>
+      <img src="${p.img}" alt="${escapeHtml(p.name)}" loading="lazy" />
+      <h3>${escapeHtml(p.name)}</h3>
       <div class="price">RM${p.price.toFixed(2)}</div>
     </a>
   `).join("");
@@ -80,14 +125,14 @@ function renderProductDetail() {
   const item = PRODUCTS.find((p) => p.id === id) || PRODUCTS[0];
 
   wrap.innerHTML = `
-    <img src="${item.img}" alt="${item.name}" />
+    <img src="${item.img}" alt="${escapeHtml(item.name)}" />
     <div>
-      <span class="badge-soft">${item.tag}</span>
-      <h2 style="margin-top:10px;">${item.name}</h2>
+      <span class="badge-soft">${escapeHtml(item.tag)}</span>
+      <h2 style="margin-top:10px;">${escapeHtml(item.name)}</h2>
       <div class="price">RM${item.price.toFixed(2)}</div>
-      <label for="qtyInput">Kuantiti</label>
+      <label for="qtyInput">Quantity</label>
       <input id="qtyInput" type="number" min="1" value="1" style="max-width:120px;" />
-      <button id="addGoCheckoutBtn" type="button">Add to Cart &amp; Terus ke Checkout</button>
+      <button id="addGoCheckoutBtn" type="button">Add to Cart &amp; Proceed to Checkout</button>
     </div>
   `;
 
@@ -113,9 +158,23 @@ async function postToSheet(payload) {
 
 function fetchOrderStatus(orderId) {
   return new Promise((resolve, reject) => {
-    const cb = "scCb_" + Date.now();
+    const cb = "scCb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
     const s = document.createElement("script");
-    window[cb] = (d) => { delete window[cb]; s.remove(); d && d.ok ? resolve(d) : reject(new Error(d?.error || "Gagal")); };
+    const timer = setTimeout(() => { cleanup(); reject(new Error("Request timed out")); }, 10000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cb];
+      s.remove();
+    }
+
+    window[cb] = (d) => {
+      cleanup();
+      d && d.ok ? resolve(d) : reject(new Error((d && d.error) || "Lookup failed"));
+    };
+
+    s.onerror = () => { cleanup(); reject(new Error("Failed to load status")); };
+
     const sep = APPS_SCRIPT_URL.includes("?") ? "&" : "?";
     s.src = `${APPS_SCRIPT_URL}${sep}orderId=${encodeURIComponent(orderId)}&callback=${cb}`;
     document.body.appendChild(s);
@@ -125,6 +184,7 @@ function fetchOrderStatus(orderId) {
 function initCheckout() {
   const itemsEl = document.getElementById("cartItems");
   const totalEl = document.getElementById("cartTotalText");
+  const qtyTextEl = document.getElementById("summaryQtyText");
   const form = document.getElementById("orderForm");
   if (!itemsEl || !form) return;
 
@@ -133,28 +193,35 @@ function initCheckout() {
   function drawCart() {
     const cart = readCart();
     let total = 0;
+    let totalQty = 0;
     const entries = Object.entries(cart).filter(([, qty]) => qty > 0);
+
     if (!entries.length) {
-      itemsEl.innerHTML = '<span class="muted">Belum ada barang dipilih.</span>';
+      itemsEl.innerHTML = '<span class="muted">No items selected yet.</span>';
       totalEl.textContent = "RM0.00";
+      if (qtyTextEl) qtyTextEl.textContent = "0 pcs";
       return;
     }
+
     itemsEl.innerHTML = entries.map(([id, qty]) => {
       const p = PRODUCTS.find((x) => x.id === id);
       if (!p) return "";
       total += p.price * qty;
+      totalQty += Number(qty);
       return `
         <div class="cart-item">
-          <span>${p.name} (RM${p.price.toFixed(2)})</span>
+          <span>${escapeHtml(p.name)} (RM${p.price.toFixed(2)})</span>
           <div class="cart-controls">
-            <button type="button" class="qty-btn" data-act="dec" data-id="${id}">-</button>
+            <button type="button" class="qty-btn" data-act="dec" data-id="${escapeHtml(id)}">-</button>
             <span>${qty}</span>
-            <button type="button" class="qty-btn" data-act="inc" data-id="${id}">+</button>
+            <button type="button" class="qty-btn" data-act="inc" data-id="${escapeHtml(id)}">+</button>
           </div>
         </div>
       `;
     }).join("");
+
     totalEl.textContent = `RM${total.toFixed(2)}`;
+    if (qtyTextEl) qtyTextEl.textContent = `${totalQty} pcs`;
   }
 
   itemsEl.addEventListener("click", (e) => {
@@ -182,7 +249,7 @@ function initCheckout() {
       }
     }
     if (!parts.length) {
-      document.getElementById("formStatus").textContent = "Pilih sekurang-kurangnya satu barang.";
+      document.getElementById("formStatus").textContent = "Please add at least one item.";
       return;
     }
 
@@ -195,33 +262,56 @@ function initCheckout() {
     };
 
     const statusEl = document.getElementById("formStatus");
-    statusEl.textContent = "Menyimpan order...";
+    statusEl.textContent = "Saving order...";
     try {
       const result = await postToSheet(payload);
       currentOrderId = result.orderId;
+      saveOrderHistory({
+        orderId: currentOrderId,
+        nama: payload.nama,
+        alamat: payload.alamat,
+        barang: payload.barang,
+        jumlah: total,
+        status: "Menunggu Bayaran"
+      });
+
       document.getElementById("orderIdText").textContent = currentOrderId;
       document.getElementById("paymentTotalText").textContent = `RM${total.toFixed(2)}`;
       document.getElementById("paidStatus").textContent = "";
+      document.getElementById("confirmPaidBtn").disabled = false;
       document.getElementById("paymentModal").hidden = false;
-      statusEl.textContent = `Order ${currentOrderId} direkod.`;
+      statusEl.textContent = `Order ${currentOrderId} recorded.`;
       writeCart({});
       drawCart();
       form.reset();
     } catch (err) {
-      statusEl.textContent = `Gagal: ${err.message}`;
+      statusEl.textContent = `Failed: ${err.message}`;
     }
   });
 
   document.getElementById("confirmPaidBtn").addEventListener("click", async () => {
     if (!currentOrderId) return;
-    await postToSheet({ action: "paid", orderId: currentOrderId });
-    document.getElementById("paidStatus").textContent = "Status dikemas kini: Sudah Bayar (Menunggu Semakan).";
+    const btn = document.getElementById("confirmPaidBtn");
+    btn.disabled = true;
+    try {
+      await postToSheet({ action: "paid", orderId: currentOrderId });
+      updateHistoryStatus(currentOrderId, "Sudah Bayar (Menunggu Semakan)");
+      document.getElementById("paidStatus").textContent = "Status updated: Sudah Bayar (Menunggu Semakan).";
+    } catch (err) {
+      btn.disabled = false;
+      document.getElementById("paidStatus").textContent = `Update failed: ${err.message}`;
+    }
   });
 
   document.getElementById("checkStatusBtn").addEventListener("click", async () => {
     if (!currentOrderId) return;
-    const d = await fetchOrderStatus(currentOrderId);
-    document.getElementById("paidStatus").textContent = `Status semasa: ${d.status}`;
+    try {
+      const d = await fetchOrderStatus(currentOrderId);
+      updateHistoryStatus(currentOrderId, d.status);
+      document.getElementById("paidStatus").textContent = `Current status: ${d.status}`;
+    } catch (err) {
+      document.getElementById("paidStatus").textContent = `Error: ${err.message}`;
+    }
   });
 
   document.getElementById("closeModalBtn").addEventListener("click", () => {
@@ -231,21 +321,76 @@ function initCheckout() {
   drawCart();
 }
 
-function initLookup() {
-  const btn = document.getElementById("lookupBtn");
-  if (!btn) return;
-  btn.addEventListener("click", async () => {
-    const id = document.getElementById("lookupOrderId").value.trim();
-    const out = document.getElementById("lookupStatus");
-    if (!id) return;
-    out.textContent = "Menyemak...";
-    try {
-      const d = await fetchOrderStatus(id);
-      out.textContent = `${d.orderId} (${d.nama}) — RM${Number(d.jumlah).toFixed(2)} — ${d.status}`;
-    } catch (err) {
-      out.textContent = `Ralat: ${err.message}`;
+function initOrdersPage() {
+  const listEl = document.getElementById("orderHistoryList");
+  const clearBtn = document.getElementById("clearHistoryBtn");
+  const lookupBtn = document.getElementById("lookupBtn");
+  if (!listEl && !lookupBtn) return;
+
+  function draw() {
+    if (!listEl) return;
+    const items = readHistory();
+    if (!items.length) {
+      listEl.innerHTML = '<span class="muted">No orders saved on this browser yet.</span>';
+      return;
     }
-  });
+
+    listEl.innerHTML = items.map((o) => `
+      <div class="cart-item" style="flex-wrap:wrap;gap:10px;">
+        <div>
+          <strong>${escapeHtml(o.orderId)}</strong> — ${escapeHtml(o.nama || "-")} (RM${Number(o.jumlah || 0).toFixed(2)})<br />
+          <span class="muted">${escapeHtml(o.barang || "")}</span><br />
+          <span class="status" style="margin:2px 0 0;">Status: ${escapeHtml(o.status || "Menunggu Bayaran")}</span>
+        </div>
+        <button type="button" class="btn-secondary btn-inline" data-refresh-id="${escapeHtml(o.orderId)}">Refresh</button>
+      </div>
+    `).join("");
+  }
+
+  if (lookupBtn) {
+    lookupBtn.addEventListener("click", async () => {
+      const id = document.getElementById("lookupOrderId").value.trim();
+      const out = document.getElementById("lookupStatus");
+      if (!id) {
+        out.textContent = "Enter an Order ID first.";
+        return;
+      }
+      out.textContent = "Checking...";
+      try {
+        const d = await fetchOrderStatus(id);
+        updateHistoryStatus(d.orderId, d.status);
+        out.textContent = `${d.orderId} (${d.nama}) — RM${Number(d.jumlah).toFixed(2)} — ${d.status}`;
+        draw();
+      } catch (err) {
+        out.textContent = `Error: ${err.message}`;
+      }
+    });
+  }
+
+  if (listEl) {
+    listEl.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-refresh-id]");
+      if (!btn) return;
+      const id = btn.dataset.refreshId;
+      btn.disabled = true;
+      try {
+        const d = await fetchOrderStatus(id);
+        updateHistoryStatus(id, d.status);
+        draw();
+      } catch {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      localStorage.removeItem(HISTORY_KEY);
+      draw();
+    });
+  }
+
+  draw();
 }
 
 updateNavCount();
@@ -253,4 +398,4 @@ initPosterSlider();
 renderHomeCatalog();
 renderProductDetail();
 initCheckout();
-initLookup();
+initOrdersPage();
