@@ -21,6 +21,7 @@
         </div>
       </div>
       <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#promo-section">Promo</a>
         <a href="#catalog-section">Latest</a>
         <a href="#cart-section">Troli</a>
         <a href="#order-section">Beli</a>
@@ -42,6 +43,39 @@
         <div class="perk"><strong>Gift Ready</strong><span>Sesuai untuk majlis</span></div>
         <div class="perk"><strong>DuitNow QR</strong><span>Semak status mudah</span></div>
       </div>
+    </section>
+
+    <!-- Auto-slide 3 banner promo melintang -->
+    <section class="promo-carousel" id="promo-section" aria-label="Promosi Starlight Charm">
+      <div class="promo-track" id="promoTrack">
+        <article class="promo-slide" style="--slide-bg:#0d2f5a; --slide-accent:#ffbe1a;">
+          <img src="./bouquet.jpg" alt="Promo Mini Bouquet" />
+          <div class="promo-copy">
+            <span class="promo-tag">Promo #1</span>
+            <h3>Kombo Hadiah Mini Bouquet</h3>
+            <p>Sesuai untuk hari jadi, guru &amp; kejutan kampus — stok terhad.</p>
+          </div>
+        </article>
+
+        <article class="promo-slide" style="--slide-bg:#17457e; --slide-accent:#ff5a5f;">
+          <img src="./gift-box.jpg" alt="Promo Party Gift Set" />
+          <div class="promo-copy">
+            <span class="promo-tag">Promo #2</span>
+            <h3>Party Gift Set (3x) Jimat</h3>
+            <p>Satu kotak siap untuk majlis kanak-kanak &amp; door gift.</p>
+          </div>
+        </article>
+
+        <article class="promo-slide" style="--slide-bg:#164078; --slide-accent:#2b8cbe;">
+          <img src="./tulip.jpg" alt="Promo Tulip Keychain" />
+          <div class="promo-copy">
+            <span class="promo-tag">Promo #3</span>
+            <h3>Keychain &amp; Hairpin Ceria</h3>
+            <p>Tambah ke troli, isi alamat, dan bayar terus melalui DuitNow QR.</p>
+          </div>
+        </article>
+      </div>
+      <div class="promo-dots" id="promoDots" aria-label="Penunjuk slide promo"></div>
     </section>
 
     <section class="card" id="catalog-section">
@@ -70,6 +104,15 @@
 
           <label for="telefon">No. Telefon</label>
           <input id="telefon" name="telefon" type="tel" required placeholder="01X-XXXXXXX" />
+
+          <label for="alamat">Alamat Penghantaran / Pickup</label>
+          <textarea
+            id="alamat"
+            name="alamat"
+            rows="3"
+            required
+            placeholder="Contoh: Blok A / Kolej Matrikulasi atau alamat penuh"
+          ></textarea>
 
           <button type="submit">Beli Sekarang &amp; Papar DuitNow QR</button>
           <div id="formStatus" class="status"></div>
