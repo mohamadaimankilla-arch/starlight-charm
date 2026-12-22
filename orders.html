@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orders &amp; Lookup — Starlight Charm</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-page="orders">
+  <div class="top-promo">
+    Handmade pipe cleaner crafts — fast DuitNow QR checkout &amp; live order lookup.
+  </div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-logo">
+          <img
+            src="./store-profile.jpg"
+            alt="Starlight Charm store profile"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+          />
+          <span class="brand-fallback" style="display:none;">SC</span>
+        </span>
+        <div>
+          <h1 class="brand-title">Starlight Charm</h1>
+          <p class="tagline">Saved order history &amp; live status lookup.</p>
+        </div>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./index.html">Home</a>
+        <a href="./checkout.html">Cart (<span id="navCartCount">0</span>)</a>
+        <a href="./orders.html">Orders</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card" id="lookup-section">
+      <h2>Track Order Status</h2>
+      <div class="lookup-row">
+        <input id="lookupOrderId" type="text" placeholder="e.g. SC-261222-191142" />
+        <button id="lookupBtn" type="button" class="btn-inline">Check</button>
+      </div>
+      <div id="lookupStatus" class="status"></div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Your Order History</h2>
+        <button id="clearHistoryBtn" type="button" class="btn-secondary btn-inline">Clear History</button>
+      </div>
+      <div id="orderHistoryList" class="muted">No orders saved on this browser yet.</div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-wave" aria-hidden="true"></div>
+    <div class="wrap footer-grid">
+      <div>
+        <h3>Starlight Charm</h3>
+        <p>Handmade pipe cleaner studio for gifts, charms &amp; custom orders.</p>
+      </div>
+      <div>
+        <h4>Location &amp; Pickup</h4>
+        <p>Kuala Lipis &amp; Matriculation Campus, Pahang, Malaysia</p>
+      </div>
+      <div>
+        <h4>Payment &amp; Support</h4>
+        <p>DuitNow QR (Manual verification)</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
