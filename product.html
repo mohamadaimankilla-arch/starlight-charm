@@ -1,24 +1,36 @@
 <!DOCTYPE html>
-<html lang="ms">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Detail Produk — Starlight Charm</title>
+  <title>Product Details — Starlight Charm</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body data-page="product">
+  <div class="top-promo">
+    Handmade pipe cleaner crafts — fast DuitNow QR checkout &amp; live order lookup.
+  </div>
+
   <header class="site-header">
     <div class="wrap header-inner">
-      <div class="brand">
-        <span class="brand-logo">SC</span>
+      <a class="brand" href="./index.html">
+        <span class="brand-logo">
+          <img
+            src="./store-profile.jpg"
+            alt="Starlight Charm store profile"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
+          />
+          <span class="brand-fallback" style="display:none;">SC</span>
+        </span>
         <div>
-          <h1>Starlight Charm</h1>
-          <p class="tagline">Detail Produk &amp; Tambah ke Troli</p>
+          <h1 class="brand-title">Starlight Charm</h1>
+          <p class="tagline">Product details &amp; quick checkout.</p>
         </div>
-      </div>
-      <nav class="nav-links">
-        <a href="./index.html">← Kembali ke Home</a>
-        <a href="./checkout.html">Troli (<span id="navCartCount">0</span>)</a>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="./index.html">← Back to Shop</a>
+        <a href="./checkout.html">Cart (<span id="navCartCount">0</span>)</a>
+        <a href="./orders.html">Orders</a>
       </nav>
     </div>
   </header>
@@ -26,6 +38,24 @@
   <main class="wrap">
     <section class="card product-detail" id="productDetail"></section>
   </main>
+
+  <footer class="site-footer">
+    <div class="footer-wave" aria-hidden="true"></div>
+    <div class="wrap footer-grid">
+      <div>
+        <h3>Starlight Charm</h3>
+        <p>Handmade pipe cleaner studio for gifts, charms &amp; custom orders.</p>
+      </div>
+      <div>
+        <h4>Location &amp; Pickup</h4>
+        <p>Kuala Lipis &amp; Matriculation Campus, Pahang, Malaysia</p>
+      </div>
+      <div>
+        <h4>Payment &amp; Support</h4>
+        <p>DuitNow QR (Manual verification)</p>
+      </div>
+    </div>
+  </footer>
 
   <script src="./app.js"></script>
 </body>
