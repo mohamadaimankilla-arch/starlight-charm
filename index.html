@@ -3,34 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Starlight Charm — Pipe Cleaner Crafts</title>
+  <title>Starlight Charm — Pipe Cleaner Store</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body data-page="home">
-  <div class="top-promo">
-    Handmade pipe cleaner crafts — fast DuitNow QR checkout &amp; live order lookup.
-  </div>
+  <div class="top-promo">Opening Promo: 20% off pipe cleaner bouquets &amp; custom sets!</div>
 
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="./index.html">
-        <span class="brand-logo">
-          <img
-            src="./store-profile.jpg"
-            alt="Starlight Charm store profile"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';"
-          />
+        <div class="brand-logo">
+          <img src="./store-profile.jpg" alt="Starlight Charm profile" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
           <span class="brand-fallback" style="display:none;">SC</span>
-        </span>
+        </div>
         <div>
           <h1 class="brand-title">Starlight Charm</h1>
-          <p class="tagline">Playful bouquets, charms &amp; gift sets.</p>
+          <p class="tagline">Playful bouquets, charms &amp; gift sets</p>
         </div>
       </a>
-      <nav class="nav-links" aria-label="Primary navigation">
+      <nav class="nav-links" aria-label="Primary">
         <a href="./index.html">Home</a>
-        <a href="./index.html#catalog-section">Products</a>
-        <a href="./checkout.html">Cart (<span id="navCartCount">0</span>)</a>
+        <a href="#catalog">Products</a>
+        <a href="./checkout.html">Cart (<span data-cart-count>0</span>)</a>
         <a href="./orders.html">Orders</a>
       </nav>
     </div>
@@ -43,54 +38,54 @@
           <img src="./promo-banner.jpg" alt="Starlight Charm 20% Off Promo" class="poster-img" />
         </div>
         <div class="poster-slide">
-          <img src="./promo-4.jpg" alt="Campus Keychain Combo" class="poster-img" />
-          <div class="poster-overlay">
-            <span class="pill">New Drop</span>
-            <h2>Charms &amp; Keychain Combo</h2>
-            <p>Mix and match tulips, frogs &amp; bunnies for everyday bags.</p>
-          </div>
-        </div>
-        <div class="poster-slide">
-          <img src="./promo-5.jpg" alt="Custom Event Orders" class="poster-img" />
+          <img src="./promo-4.jpg" alt="Event and Door Gift Packs" class="poster-img" />
           <div class="poster-overlay">
             <span class="pill">Events</span>
             <h2>Event &amp; Door Gift Packs</h2>
             <p>Prepared fresh at Kolej Matrikulasi Kelantan for student &amp; club events.</p>
           </div>
         </div>
+        <div class="poster-slide">
+          <img src="./promo-5.jpg" alt="Latest Pipe Cleaner Launches" class="poster-img" />
+          <div class="poster-overlay">
+            <span class="pill">Latest Launches</span>
+            <h2>15 Items — Tap to view</h2>
+            <p>Keychains, bouquets, desk buddies &amp; limited seasonal sets.</p>
+          </div>
+        </div>
       </div>
-      <div class="promo-dots" id="promoDots"></div>
+      <div class="promo-dots" id="promoDots" aria-label="Slide indicators"></div>
     </section>
 
-    <section class="card" id="catalog-section">
+    <section class="card">
       <div class="section-head">
-        <h2>Latest Launches</h2>
-        <span class="badge-soft">15 Items — Tap to view</span>
+        <h2>Featured Pipe Cleaner Creations</h2>
+        <span class="badge-soft">Handmade</span>
       </div>
-      <div class="grid" id="catalog"></div>
+      <div id="catalog" class="grid"></div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-wave" aria-hidden="true"></div>
+    <div class="footer-wave"></div>
     <div class="wrap footer-grid">
       <div>
         <h3>Starlight Charm</h3>
-        <ul class="team-list">
+        <ol class="team-list">
           <li>Hazeem — Founder</li>
           <li>Aiman — Co-Founder</li>
           <li>Dina — CEO</li>
           <li>Piya — Manager</li>
           <li>Hidayat — Marketing Executive</li>
           <li>Anis — Finance Executive</li>
-        </ul>
+        </ol>
       </div>
       <div>
-        <h4>Location &amp; Pickup</h4>
-        <p>Kolej Matrikulasi Kelantan, 16810 Selising, Pasir Puteh, Kelantan, Malaysia</p>
+        <h4>Location</h4>
+        <p>Kolej Matrikulasi Kelantan, 16400 Melor, Kelantan</p>
       </div>
       <div>
-        <h4>Payment &amp; Support</h4>
+        <h4>Payment</h4>
         <p>DuitNow QR (Manual verification)</p>
       </div>
     </div>
