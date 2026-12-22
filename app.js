@@ -1,9 +1,21 @@
 const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXiYwQR_LUyHH7eGRCUm_mP38YP1I2kIVMHfWTld8S0cJTaanZsPWMt_EX0FAVW0ci/exec";
 
 const PRODUCTS = [
-  { id: "tulip", name: "Tulip Keychain", price: 8.0 },
-  { id: "flower", name: "Mini Bouquet", price: 18.0 },
-  { id: "crown", name: "Starlight Hairpin", price: 6.5 }
+  { id: "tulip", name: "Tulip Keychain", price: 8.0, tag: "Bestseller", color: "#ff5a5f", img: "./tulip.jpg" },
+  { id: "flower", name: "Mini Bouquet", price: 18.0, tag: "Gift Ready", color: "#2b8cbe", img: "./bouquet.jpg" },
+  { id: "crown", name: "Starlight Hairpin", price: 6.5, tag: "Kids Pick", color: "#ffbe1a", img: "./crown.jpg" },
+  { id: "daisy", name: "Daisy Pen Topper", price: 7.0, tag: "School", color: "#16a34a", img: "./daisy.jpg" },
+  { id: "butterfly", name: "Butterfly Clip", price: 9.0, tag: "New", color: "#8b5cf6", img: "./butterfly.jpg" },
+  { id: "rose-stalk", name: "Single Rose Stalk", price: 12.0, tag: "Gift", color: "#e11d48", img: "./rose-stalk.jpg" },
+  { id: "sunflower", name: "Sunny Sunflower", price: 14.0, tag: "Popular", color: "#eab308", img: "./sunflower.jpg" },
+  { id: "bunny-ring", name: "Bunny Ring", price: 6.0, tag: "Cute", color: "#ec4899", img: "./bunny-ring.jpg" },
+  { id: "star-wand", name: "Magic Star Wand", price: 11.0, tag: "Playful", color: "#0284c7", img: "./star-wand.jpg" },
+  { id: "cat-ear", name: "Kitty Headband", price: 16.0, tag: "Bundle", color: "#f97316", img: "./cat-ear.jpg" },
+  { id: "lavender", name: "Lavender Sprig", price: 10.0, tag: "Desk", color: "#7c3aed", img: "./lavender.jpg" },
+  { id: "frog-charm", name: "Froggy Bag Charm", price: 9.5, tag: "Trending", color: "#10b981", img: "./frog-charm.jpg" },
+  { id: "heart-pin", name: "Heart Brooch", price: 7.5, tag: "Mini", color: "#f43f5e", img: "./heart-pin.jpg" },
+  { id: "dino-toy", name: "Mini Dino Craft", price: 13.5, tag: "DIY", color: "#0d9488", img: "./dino-toy.jpg" },
+  { id: "gift-box", name: "Party Gift Set (3x)", price: 25.0, tag: "Value", color: "#1d4ed8", img: "./gift-box.jpg" }
 ];
 
 const cart = new Map();
@@ -24,6 +36,57 @@ const closeModalBtn = document.getElementById("closeModalBtn");
 const lookupOrderIdEl = document.getElementById("lookupOrderId");
 const lookupBtn = document.getElementById("lookupBtn");
 const lookupStatusEl = document.getElementById("lookupStatus");
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function getThumbHtml(item) {
+  const safeName = escapeHtml(item.name);
+  const safeTag = escapeHtml(item.tag);
+  const fallbackHtml = `
+    <div style="
+      height:132px;
+      border-radius:14px;
+      background:linear-gradient(135deg, ${item.color}26, #eef3fa);
+      border:2px dashed ${item.color}88;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      color:#0d2f5a;
+      font-weight:800;
+    ">
+      <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="10" fill="${item.color}" />
+        <circle cx="24" cy="9" r="5" fill="#ffbe1a" />
+        <circle cx="24" cy="39" r="5" fill="#ffbe1a" />
+        <circle cx="9" cy="24" r="5" fill="#0d2f5a" />
+        <circle cx="39" cy="24" r="5" fill="#0d2f5a" />
+      </svg>
+      <span style="font-size:0.75rem;padding:2px 8px;border-radius:999px;background:#fff;color:${item.color};">${safeTag}</span>
+    </div>
+  `;
+
+  if (!item.img) return fallbackHtml;
+
+  return `
+    <div class="thumb-wrap">
+      <img
+        src="${item.img}"
+        alt="${safeName}"
+        loading="lazy"
+        onerror="this.parentElement.outerHTML = decodeURIComponent('${encodeURIComponent(fallbackHtml)}')"
+      />
+      <span class="thumb-tag" style="color:${item.color};">${safeTag}</span>
+    </div>
+  `;
+}
 
 function getTotal() {
   let sum = 0;
@@ -48,7 +111,7 @@ function renderCart() {
     total += entry.item.price * entry.qty;
     html += `
       <div class="cart-item">
-        <span>${entry.item.name} (RM${entry.item.price.toFixed(2)})</span>
+        <span>${escapeHtml(entry.item.name)} (RM${entry.item.price.toFixed(2)})</span>
         <div class="cart-controls">
           <button type="button" class="qty-btn" data-act="dec" data-id="${id}">-</button>
           <span>${entry.qty}</span>
@@ -72,8 +135,10 @@ function renderCatalog() {
   for (const item of PRODUCTS) {
     const card = document.createElement("div");
     card.className = "card";
+    card.style.borderTop = `6px solid ${item.color}`;
     card.innerHTML = `
-      <h3>${item.name}</h3>
+      ${getThumbHtml(item)}
+      <h3>${escapeHtml(item.name)}</h3>
       <div class="price">RM${item.price.toFixed(2)}</div>
       <button type="button" data-add="${item.id}">Tambah ke Troli</button>
     `;
