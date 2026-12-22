@@ -157,3 +157,4 @@ closeModalBtn.addEventListener("click", () => {
 
 renderCatalog();
 renderCart();
+
