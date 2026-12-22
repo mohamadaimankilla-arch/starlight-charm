@@ -147,6 +147,61 @@ function renderCatalog() {
   }
 }
 
+function initPromoCarousel() {
+  const carousel = document.getElementById("promo-section");
+  const track = document.getElementById("promoTrack");
+  const dotsWrap = document.getElementById("promoDots");
+  if (!carousel || !track || !dotsWrap) return;
+
+  const slides = Array.from(track.children);
+  if (slides.length <= 1) return;
+
+  let index = 0;
+  let timerId = null;
+
+  const dots = slides.map((_, i) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "promo-dot";
+    dot.setAttribute("aria-label", `Promo ${i + 1}`);
+    dot.addEventListener("click", () => {
+      goTo(i);
+      restart();
+    });
+    dotsWrap.appendChild(dot);
+    return dot;
+  });
+
+  function goTo(nextIndex) {
+    index = ((nextIndex % slides.length) + slides.length) % slides.length;
+    track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
+    dots.forEach((d, i) => d.classList.toggle("is-active", i === index));
+  }
+
+  function start() {
+    stop();
+    timerId = setInterval(() => goTo(index + 1), 3600);
+  }
+
+  function stop() {
+    if (timerId !== null) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  }
+
+  function restart() {
+    stop();
+    start();
+  }
+
+  carousel.addEventListener("mouseenter", stop);
+  carousel.addEventListener("mouseleave", start);
+
+  goTo(0);
+  start();
+}
+
 if (catalogEl) {
   catalogEl.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-add]");
@@ -235,9 +290,11 @@ if (orderForm) {
 
     const submitBtn = orderForm.querySelector('button[type="submit"]');
     const total = getTotal();
+    const alamatVal = orderForm.alamat ? orderForm.alamat.value.trim() : "";
     const payload = {
       nama: orderForm.nama.value.trim(),
       telefon: orderForm.telefon.value.trim(),
+      alamat: alamatVal,
       barang: getSummaryText(),
       jumlah: total
     };
@@ -327,3 +384,4 @@ if (closeModalBtn) {
 
 renderCatalog();
 renderCart();
+initPromoCarousel();
