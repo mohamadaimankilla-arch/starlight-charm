@@ -37,6 +37,15 @@
         <div id="formStatus" class="status"></div>
       </form>
     </section>
+
+    <section class="card">
+      <h2>Semak Status Order</h2>
+      <div class="lookup-row">
+        <input id="lookupOrderId" type="text" placeholder="Contoh: SC-261222-191142" />
+        <button id="lookupBtn" type="button" class="btn-inline">Semak</button>
+      </div>
+      <div id="lookupStatus" class="status"></div>
+    </section>
   </div>
 
   <div id="paymentModal" class="modal-backdrop" hidden>
@@ -47,6 +56,7 @@
       <img src="./duitnow-qr.jpg" alt="DuitNow QR Starlight Charm" class="qr-img" />
       <p class="muted">Pastikan jumlah bayaran sama sebelum tekan sahkan.</p>
       <button id="confirmPaidBtn" type="button">Saya Sudah Bayar</button>
+      <button id="checkStatusBtn" type="button" class="btn-secondary">Semak Status Bayaran</button>
       <div id="paidStatus" class="status"></div>
       <button id="closeModalBtn" type="button" class="btn-secondary">Tutup</button>
     </div>
@@ -55,3 +65,4 @@
   <script src="./app.js"></script>
 </body>
 </html>
+
