@@ -1,4 +1,4 @@
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXiYwQR_LUyHH7eGRCUm_mP38YP1I2kIVMHfWTld8S0cJTaanZsPWMt_EX0FAVW0ci/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/library/d/1aRJrML08TE16tLP5-hamoZsnI9IacZYt23o0IRH8PNwrtkqmmvCM_PLB/5";
 
 function fetchOrderStatus(orderId) {
   return new Promise((resolve, reject) => {
