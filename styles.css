@@ -180,4 +180,20 @@ main.wrap { padding-top: 18px; padding-bottom: 42px; display: grid; gap: 18px; }
   border-radius: 999px;
 }
 .poster-overlay h2 { margin: 8px 0 6px; font-size: clamp(1.4rem, 3vw, 2.1rem); }
-.poster-overlay p { margin: 0; color: rgba(255
+.poster-overlay p { margin: 0; color: rgba(255, 255, 255, 0.92); }
+
+.promo-dots {
+  position: absolute; right: 16px; bottom: 12px; display: flex; gap: 7px; z-index: 4;
+}
+.promo-dot {
+  width: 11px; height: 11px; padding: 0; margin: 0; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45); box-shadow: none;
+}
+.promo-dot.is-active { width: 26px; background: var(--yellow); }
+
+.card {
+  background: var(--card);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 0 
