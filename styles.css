@@ -136,7 +136,11 @@ main.wrap { padding-top: 18px; padding-bottom: 42px; display: grid; gap: 18px; }
   background: var(--navy);
   box-shadow: 0 10px 24px rgba(13, 47, 90, 0.12);
 }
-.poster-track { display: flex; transition: transform 0.65s ease; }
+.poster-track {
+  display: flex;
+  transition: transform 0.65s ease;
+  overflow-anchor: none;
+}
 .poster-slide {
   position: relative;
   flex: 0 0 100%;
@@ -321,8 +325,16 @@ button:hover:not(:disabled) { background: var(--yellow-hover); }
   .product-card img { height: 125px; }
   .product-card h3 { font-size: 0.9rem; }
   .checkout-layout, .product-detail, .footer-grid { grid-template-columns: 1fr; }
-  .poster-slide { height: 210px; }
-  .poster-overlay { padding: 14px; }
-  .poster-overlay h2 { font-size: 1.1rem; }
-  .poster-overlay p { font-size: 0.82rem; }
+  .poster-banner { border-radius: 14px; }
+  .poster-slide {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    max-height: 175px;
+  }
+  .poster-overlay { padding: 12px; }
+  .poster-overlay h2 { font-size: 1rem; }
+  .poster-overlay p { font-size: 0.76rem; }
+  .promo-dots { right: 10px; bottom: 8px; gap: 5px; }
+  .promo-dot { width: 8px; height: 8px; }
+  .promo-dot.is-active { width: 20px; }
 }
