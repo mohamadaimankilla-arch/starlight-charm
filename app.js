@@ -114,4 +114,150 @@ async function postToSheet(payload) {
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   });
-  if (!res.ok) throw new Error
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  if (!data.ok) throw new Error(data.error || "Ralat pelayan");
+  return data;
+}
+
+function fetchOrderStatus(orderId) {
+  return new Promise((resolve, reject) => {
+    const cleanId = orderId.trim();
+    const cbName = "scStatusCb_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+    const script = document.createElement("script");
+
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("Masa tamat menyemak status"));
+    }, 10000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      script.remove();
+    }
+
+    window[cbName] = (data) => {
+      cleanup();
+      if (!data || !data.ok) {
+        reject(new Error((data && data.error) || "Gagal semak status"));
+        return;
+      }
+      resolve(data);
+    };
+
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("Gagal memuatkan semakan status"));
+    };
+
+    const sep = APPS_SCRIPT_URL.includes("?") ? "&" : "?";
+    script.src =
+      `${APPS_SCRIPT_URL}${sep}orderId=${encodeURIComponent(cleanId)}` +
+      `&callback=${encodeURIComponent(cbName)}`;
+    document.body.appendChild(script);
+  });
+}
+
+if (orderForm) {
+  orderForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (cart.size === 0) {
+      if (formStatusEl) formStatusEl.textContent = "Pilih sekurang-kurangnya satu barang.";
+      return;
+    }
+
+    const submitBtn = orderForm.querySelector('button[type="submit"]');
+    const total = getTotal();
+    const payload = {
+      nama: orderForm.nama.value.trim(),
+      telefon: orderForm.telefon.value.trim(),
+      barang: getSummaryText(),
+      jumlah: total
+    };
+
+    if (submitBtn) submitBtn.disabled = true;
+    if (formStatusEl) formStatusEl.textContent = "Menyimpan order...";
+    if (paidStatusEl) paidStatusEl.textContent = "";
+    if (confirmPaidBtn) confirmPaidBtn.disabled = false;
+
+    try {
+      const result = await postToSheet(payload);
+      currentOrderId = result.orderId;
+      if (orderIdText) orderIdText.textContent = currentOrderId;
+      if (lookupOrderIdEl) lookupOrderIdEl.value = currentOrderId;
+      if (paymentTotalText) paymentTotalText.textContent = `RM${total.toFixed(2)}`;
+      if (paymentModal) paymentModal.hidden = false;
+      if (formStatusEl) formStatusEl.textContent = `Order ${currentOrderId} direkod.`;
+      cart.clear();
+      renderCart();
+      orderForm.reset();
+    } catch (err) {
+      if (formStatusEl) formStatusEl.textContent = `Gagal: ${err.message}`;
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+}
+
+if (confirmPaidBtn) {
+  confirmPaidBtn.addEventListener("click", async () => {
+    if (!currentOrderId) return;
+    confirmPaidBtn.disabled = true;
+    if (paidStatusEl) paidStatusEl.textContent = "Mengemas kini status...";
+    try {
+      await postToSheet({ action: "paid", orderId: currentOrderId });
+      if (paidStatusEl) paidStatusEl.textContent = "Status dikemas kini: Sudah Bayar (Menunggu Semakan).";
+    } catch (err) {
+      if (paidStatusEl) paidStatusEl.textContent = `Gagal kemas kini: ${err.message}`;
+      confirmPaidBtn.disabled = false;
+    }
+  });
+}
+
+if (checkStatusBtn) {
+  checkStatusBtn.addEventListener("click", async () => {
+    if (!currentOrderId) return;
+    checkStatusBtn.disabled = true;
+    if (paidStatusEl) paidStatusEl.textContent = "Menyemak status di Sheet...";
+    try {
+      const data = await fetchOrderStatus(currentOrderId);
+      if (paidStatusEl) paidStatusEl.textContent = `Status semasa: ${data.status}`;
+    } catch (err) {
+      if (paidStatusEl) paidStatusEl.textContent = `Ralat semakan: ${err.message}`;
+    } finally {
+      checkStatusBtn.disabled = false;
+    }
+  });
+}
+
+if (lookupBtn) {
+  lookupBtn.addEventListener("click", async () => {
+    const orderId = lookupOrderIdEl ? lookupOrderIdEl.value.trim() : "";
+    if (!orderId) {
+      if (lookupStatusEl) lookupStatusEl.textContent = "Masukkan OrderID dahulu.";
+      return;
+    }
+    lookupBtn.disabled = true;
+    if (lookupStatusEl) lookupStatusEl.textContent = "Menyemak...";
+    try {
+      const data = await fetchOrderStatus(orderId);
+      if (lookupStatusEl) {
+        lookupStatusEl.textContent = `${data.orderId} (${data.nama}) — RM${Number(data.jumlah).toFixed(2)} — ${data.status}`;
+      }
+    } catch (err) {
+      if (lookupStatusEl) lookupStatusEl.textContent = `Ralat: ${err.message}`;
+    } finally {
+      lookupBtn.disabled = false;
+    }
+  });
+}
+
+if (closeModalBtn) {
+  closeModalBtn.addEventListener("click", () => {
+    if (paymentModal) paymentModal.hidden = true;
+  });
+}
+
+renderCatalog();
+renderCart();
