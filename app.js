@@ -1,6 +1,7 @@
 const API_URL = window.STARLIGHT_API_URL || ""; // Isi URL Web App Google Apps Script jika belum di-set di HTML
 const CART_KEY = "starlight_charm_cart_v1";
 const LAST_ORDER_KEY = "starlight_charm_last_order_v1";
+const FALLBACK_IMAGE = "./store-profile.jpg";
 
 const STATUS_PENDING = "Pending Payment";
 const STATUS_PAID = "Paid (Pending Verification)";
@@ -137,7 +138,7 @@ function renderCatalog() {
     requestAnimationFrame(() => {
       catalog.innerHTML = PRODUCTS.map((p, idx) => `
         <a class="product-card" style="--i:${idx}" href="./product.html?id=${encodeURIComponent(p.id)}">
-          <img src="${p.image}" alt="${p.name}" loading="lazy" />
+          <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
           <h3>${p.name}</h3>
           <span class="price">${formatRM(p.price)}</span>
         </a>
@@ -199,7 +200,7 @@ function renderProductDetail() {
 
   setTimeout(() => {
     container.innerHTML = `
-      <img src="${product.image}" alt="${product.name}" />
+      <img src="${product.image}" alt="${product.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
       <div>
         <h2>${product.name}</h2>
         <p class="price">${formatRM(product.price)}</p>
