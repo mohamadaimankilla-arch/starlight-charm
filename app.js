@@ -1,4 +1,4 @@
-const API_URL = window.STARLIGHT_API_URL || ""; // Isi URL Web App Google Apps Script jika belum di-set di HTML
+const API_URL = window.STARLIGHT_API_URL || "";
 const CART_KEY = "starlight_charm_cart_v1";
 const LAST_ORDER_KEY = "starlight_charm_last_order_v1";
 const FALLBACK_IMAGE = "./store-profile.jpg";
