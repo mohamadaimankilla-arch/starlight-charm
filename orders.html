@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Orders — Starlight Charm</title>
-  <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="./styles.css?v=20261223_10" />
+  <title>Order Status — Starlight Charm</title>
+  <link rel="stylesheet" href="./styles.css?v=20261223_full" />
 </head>
 <body data-page="orders">
   <div class="top-promo">Opening Promo: 20% off pipe cleaner bouquets &amp; custom sets!</div>
@@ -14,8 +13,7 @@
     <div class="wrap header-inner">
       <a class="brand" href="./index.html">
         <div class="brand-logo">
-          <img src="./store-profile.jpg" alt="Starlight Charm profile" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
-          <span class="brand-fallback" style="display:none;">SC</span>
+          <img src="./store-profile.jpg" alt="Starlight Charm logo" />
         </div>
         <div>
           <h1 class="brand-title">Starlight Charm</h1>
@@ -24,7 +22,7 @@
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="./index.html">Home</a>
-        <a href="./index.html#catalog">Products</a>
+        <a href="./index.html#catalog-section">Products</a>
         <a href="./checkout.html">Cart (<span data-cart-count>0</span>)</a>
         <a href="./orders.html">Orders</a>
       </nav>
@@ -35,8 +33,8 @@
     <section class="card">
       <h2>Track Your Order</h2>
       <div class="lookup-row">
-        <input id="orderLookupInput" type="text" placeholder="e.g. SC-261223-131637" />
-        <button type="button" class="btn-inline" id="orderLookupBtn">Check</button>
+        <input id="orderLookupInput" type="text" placeholder="Enter Order ID (e.g. SC-1001)" />
+        <button type="button" class="btn-inline" id="orderLookupBtn">Check Status</button>
       </div>
       <p class="status" id="orderLookupResult"></p>
     </section>
@@ -52,8 +50,8 @@
           <li>Aiman — Co-Founder</li>
           <li>Dina — CEO</li>
           <li>Piya — Manager</li>
-          <li>Hidayat — Marketing Executive</li>
-          <li>Anis — Finance Executive</li>
+          <li>Hidayat — Marketing</li>
+          <li>Anis — Finance</li>
         </ol>
       </div>
       <div>
@@ -62,12 +60,11 @@
       </div>
       <div>
         <h4>Payment &amp; Contact</h4>
-        <p>DuitNow QR (Manual verification)</p>
-        <p style="margin-top: 8px;">For more info: <a href="tel:+601168241220" style="color: var(--yellow); text-decoration: none; font-weight: 700;">+601168241220</a></p>
+        <p>DuitNow QR (Manual verification)<br />+601168241220</p>
       </div>
     </div>
   </footer>
 
-  <script src="./app.js?v=20261223_1"></script>
+  <script src="./app.js?v=20261223_full"></script>
 </body>
 </html>
