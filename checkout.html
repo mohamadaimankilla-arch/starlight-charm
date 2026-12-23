@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Checkout — Starlight Charm</title>
-  <link rel="icon" href="data:," />
-  <link rel="stylesheet" href="./styles.css?v=20261223_10" />
+  <link rel="stylesheet" href="./styles.css?v=20261223_full" />
 </head>
 <body data-page="checkout">
   <div class="top-promo">Opening Promo: 20% off pipe cleaner bouquets &amp; custom sets!</div>
@@ -14,8 +13,7 @@
     <div class="wrap header-inner">
       <a class="brand" href="./index.html">
         <div class="brand-logo">
-          <img src="./store-profile.jpg" alt="Starlight Charm profile" onerror="this.style.display='none';this.nextElementSibling.style.display='grid';" />
-          <span class="brand-fallback" style="display:none;">SC</span>
+          <img src="./store-profile.jpg" alt="Starlight Charm logo" />
         </div>
         <div>
           <h1 class="brand-title">Starlight Charm</h1>
@@ -24,7 +22,7 @@
       </a>
       <nav class="nav-links" aria-label="Primary">
         <a href="./index.html">Home</a>
-        <a href="./index.html#catalog">Products</a>
+        <a href="./index.html#catalog-section">Products</a>
         <a href="./checkout.html">Cart (<span data-cart-count>0</span>)</a>
         <a href="./orders.html">Orders</a>
       </nav>
@@ -32,57 +30,55 @@
   </header>
 
   <main class="wrap">
-    <section class="checkout-layout">
+    <div class="checkout-layout">
       <div class="checkout-stack">
-        <div class="card">
+        <section class="card">
           <h2>Your Cart</h2>
           <div id="cartItems"></div>
           <div class="total-bar">
             <span>Total</span>
             <strong id="cartTotal">RM0.00</strong>
           </div>
-          <a class="link-btn" href="./index.html#catalog">← Continue shopping</a>
-        </div>
+          <a class="link-btn" href="./index.html#catalog-section">+ Add more items</a>
+        </section>
 
-        <div class="card info-card">
-          <h3>Order &amp; Payment Notes</h3>
-          <ul class="info-list">
-            <li><strong>Pickup / Delivery:</strong> Kolej Matrikulasi Kelantan &amp; parcel delivery.</li>
-            <li><strong>Verification:</strong> Manual DuitNow QR check by the team.</li>
-            <li><strong>Tracking:</strong> Check your Order ID anytime on the Orders page.</li>
-          </ul>
-        </div>
+        <section class="card info-card">
+          <h3>Order &amp; Payment Flow</h3>
+          <ol class="info-list">
+            <li>Submit your details to generate an <strong>Order ID</strong> (status: <strong>Pending Payment</strong>).</li>
+            <li>Scan the <strong>DuitNow QR</strong> in the modal and click <strong>I Have Paid</strong>.</li>
+            <li>Status becomes <strong>Paid (Pending Verification)</strong> until manual review.</li>
+          </ol>
+        </section>
       </div>
 
-      <div class="card">
+      <section class="card">
         <h2>Customer Details</h2>
         <form id="checkoutForm">
           <label for="customerName">Full Name</label>
-          <input id="customerName" type="text" required placeholder="e.g. Mohamad Aiman" />
+          <input id="customerName" type="text" required placeholder="Your name" />
 
           <label for="customerPhone">Phone Number</label>
-          <input id="customerPhone" type="tel" required placeholder="e.g. +601168241220" />
+          <input id="customerPhone" type="tel" required placeholder="+601168241220" />
 
           <label for="customerAddress">Delivery / Hostel Address</label>
-          <textarea id="customerAddress" rows="3" required placeholder="Block, room, or full address"></textarea>
+          <textarea id="customerAddress" rows="3" required placeholder="Block / room or pickup note"></textarea>
 
-          <button type="submit">Place Order &amp; Show DuitNow QR</button>
+          <button type="submit">Generate Order &amp; QR</button>
           <p class="status" id="paymentStatus"></p>
         </form>
-      </div>
-    </section>
+      </section>
+    </div>
   </main>
 
   <div class="modal-backdrop" id="qrModal" hidden>
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
-      <h2 id="qrModalTitle">Scan DuitNow QR</h2>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalOrderId">
+      <h3>DuitNow QR Payment</h3>
       <p class="muted">Order ID: <strong id="modalOrderId">-</strong></p>
-      <div class="total-big" id="modalTotal">RM0.00</div>
-      <img src="./duitnow-qr.jpg" alt="DuitNow QR Code" class="qr-img" />
-      <p class="muted">Make sure the amount matches before confirming.</p>
+      <p class="total-big" id="modalTotal">RM0.00</p>
+      <img class="qr-img" src="./duitnow-qr.jpg" alt="DuitNow QR Code" />
       <button type="button" id="confirmPaidBtn">I Have Paid</button>
-      <button type="button" class="btn-secondary" id="refreshStatusBtn">Refresh Payment Status</button>
-      <a class="link-btn" href="./orders.html">View Order History</a>
+      <button type="button" class="btn-secondary" id="refreshStatusBtn">Refresh Status</button>
       <button type="button" class="btn-secondary" id="closeModalBtn">Close</button>
     </div>
   </div>
@@ -97,8 +93,8 @@
           <li>Aiman — Co-Founder</li>
           <li>Dina — CEO</li>
           <li>Piya — Manager</li>
-          <li>Hidayat — Marketing Executive</li>
-          <li>Anis — Finance Executive</li>
+          <li>Hidayat — Marketing</li>
+          <li>Anis — Finance</li>
         </ol>
       </div>
       <div>
@@ -107,12 +103,11 @@
       </div>
       <div>
         <h4>Payment &amp; Contact</h4>
-        <p>DuitNow QR (Manual verification)</p>
-        <p style="margin-top: 8px;">For more info: <a href="tel:+601168241220" style="color: var(--yellow); text-decoration: none; font-weight: 700;">+601168241220</a></p>
+        <p>DuitNow QR (Manual verification)<br />+601168241220</p>
       </div>
     </div>
   </footer>
 
-  <script src="./app.js?v=20261223_1"></script>
+  <script src="./app.js?v=20261223_full"></script>
 </body>
 </html>
