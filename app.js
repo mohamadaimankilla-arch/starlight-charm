@@ -31,21 +31,6 @@ function normalizeStatus(raw) {
   return val || STATUS_PENDING;
 }
 
-function pulseFeedback(el, isError = false) {
-  if (!el) return;
-  el.classList.remove("is-feedback", "is-error");
-  void el.offsetWidth;
-  el.classList.add(isError ? "is-error" : "is-feedback");
-}
-
-function bumpCartLinks() {
-  document.querySelectorAll('a[href*="checkout.html"]').forEach((link) => {
-    link.classList.remove("is-bump");
-    void link.offsetWidth;
-    link.classList.add("is-bump");
-  });
-}
-
 function getCart() {
   try {
     const raw = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
@@ -113,40 +98,19 @@ function addToCart(productId, qty = 1) {
   }
 
   saveCart(cart);
-  bumpCartLinks();
-}
-
-function renderCatalogSkeleton(count = 8) {
-  const catalog = document.getElementById("catalog");
-  if (!catalog) return;
-  catalog.innerHTML = Array.from({ length: count }, () => `
-    <div class="skeleton-card" aria-hidden="true">
-      <div class="skeleton-box skeleton-img"></div>
-      <div class="skeleton-box skeleton-line"></div>
-      <div class="skeleton-box skeleton-pill"></div>
-    </div>
-  `).join("");
 }
 
 function renderCatalog() {
   const catalog = document.getElementById("catalog");
   if (!catalog) return;
 
-  renderCatalogSkeleton(8);
-
-  try {
-    requestAnimationFrame(() => {
-      catalog.innerHTML = PRODUCTS.map((p, idx) => `
-        <a class="product-card" style="--i:${idx}" href="./product.html?id=${encodeURIComponent(p.id)}">
-          <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
-          <h3>${p.name}</h3>
-          <span class="price">${formatRM(p.price)}</span>
-        </a>
-      `).join("");
-    });
-  } catch (err) {
-    catalog.innerHTML = `<p class="muted">Failed to load catalog: ${err.message}</p>`;
-  }
+  catalog.innerHTML = PRODUCTS.map((p) => `
+    <a class="product-card" href="./product.html?id=${encodeURIComponent(p.id)}">
+      <img src="${p.image}" alt="${p.name}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
+      <h3>${p.name}</h3>
+      <span class="price">${formatRM(p.price)}</span>
+    </a>
+  `).join("");
 }
 
 function initPromoSlider() {
@@ -164,4 +128,260 @@ function initPromoSlider() {
 
   const dots = Array.from(dotsEl.children);
   function goTo(i) {
-    index = (i + slides
+    index = (i + slides.length) % slides.length;
+    track.style.transform = `translateX(-${index * 100}%)`;
+    dots.forEach((d, idx) => d.classList.toggle("is-active", idx === index));
+  }
+
+  dots.forEach((dot, i) => dot.addEventListener("click", () => goTo(i)));
+  setInterval(() => goTo(index + 1), 4500);
+}
+
+function renderProductDetail() {
+  const container = document.getElementById("productDetail");
+  if (!container) return;
+
+  const params = new URLSearchParams(window.location.search);
+  const product = getProductById(params.get("id") || PRODUCTS[0].id);
+
+  container.innerHTML = `
+    <img src="${product.image}" alt="${product.name}" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
+    <div>
+      <h2>${product.name}</h2>
+      <p class="price">${formatRM(product.price)}</p>
+      <p class="muted" style="margin: 12px 0;">${product.desc}</p>
+      <button type="button" id="addDetailBtn">Add to Cart</button>
+      <a class="link-btn" href="./checkout.html">Proceed to Checkout</a>
+      <p class="status" id="detailStatus"></p>
+    </div>
+  `;
+
+  document.getElementById("addDetailBtn")?.addEventListener("click", () => {
+    addToCart(product.id, 1);
+    const st = document.getElementById("detailStatus");
+    if (st) st.textContent = `${product.name} added to cart.`;
+  });
+}
+
+function renderCheckoutCart() {
+  const listEl = document.getElementById("cartItems");
+  const totalEl = document.getElementById("cartTotal");
+  if (!listEl || !totalEl) return;
+
+  const cart = getCart();
+  if (!cart.length) {
+    listEl.innerHTML = `<p class="muted">Your cart is empty.</p>`;
+    totalEl.textContent = formatRM(0);
+    return;
+  }
+
+  let total = 0;
+  listEl.innerHTML = cart.map((item) => {
+    const price = Number(item.price) || 0;
+    const qty = Number(item.qty) || 0;
+    const subtotal = price * qty;
+    total += subtotal;
+    return `
+      <div class="cart-item">
+        <span>${item.name} (${formatRM(subtotal)})</span>
+        <div class="cart-controls">
+          <button type="button" class="qty-btn" data-dec="${item.id}">-</button>
+          <span>${qty}</span>
+          <button type="button" class="qty-btn" data-inc="${item.id}">+</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  totalEl.textContent = formatRM(total);
+
+  listEl.querySelectorAll("[data-inc]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cartNow = getCart();
+      const target = cartNow.find((i) => i.id === btn.dataset.inc);
+      if (target) target.qty += 1;
+      saveCart(cartNow);
+      renderCheckoutCart();
+    });
+  });
+
+  listEl.querySelectorAll("[data-dec]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cartNow = getCart()
+        .map((i) => (i.id === btn.dataset.dec ? { ...i, qty: i.qty - 1 } : i))
+        .filter((i) => i.qty > 0);
+      saveCart(cartNow);
+      renderCheckoutCart();
+    });
+  });
+}
+
+async function postToApi(payload) {
+  if (!API_URL) throw new Error("API URL is not configured.");
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+function fetchOrderJsonp(orderId) {
+  return new Promise((resolve, reject) => {
+    if (!API_URL) return reject(new Error("API URL is not configured."));
+    const cbName = `scJsonp_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+    const script = document.createElement("script");
+    const timer = setTimeout(() => {
+      cleanup();
+      reject(new Error("Request timed out."));
+    }, 10000);
+
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      script.remove();
+    }
+
+    window[cbName] = (data) => {
+      cleanup();
+      resolve(data);
+    };
+
+    script.src = `${API_URL}?orderId=${encodeURIComponent(orderId)}&callback=${cbName}`;
+    script.onerror = () => {
+      cleanup();
+      reject(new Error("Failed to load order status."));
+    };
+    document.body.appendChild(script);
+  });
+}
+
+function initCheckoutModal() {
+  const form = document.getElementById("checkoutForm");
+  const backdrop = document.getElementById("qrModal");
+  const statusEl = document.getElementById("paymentStatus");
+  const orderIdEl = document.getElementById("modalOrderId");
+  const totalEl = document.getElementById("modalTotal");
+  const paidBtn = document.getElementById("confirmPaidBtn");
+  const refreshBtn = document.getElementById("refreshStatusBtn");
+  const closeBtn = document.getElementById("closeModalBtn");
+
+  if (!form || !backdrop) return;
+
+  let currentOrderId = "";
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cart = getCart();
+    if (!cart.length) {
+      if (statusEl) statusEl.textContent = "Please add at least one item to cart.";
+      return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+
+    const nama = document.getElementById("customerName")?.value.trim() || "";
+    const telefon = document.getElementById("customerPhone")?.value.trim() || "";
+    const alamat = document.getElementById("customerAddress")?.value.trim() || "";
+    const barang = cart.map((i) => `${i.name} x${i.qty}`).join(", ");
+    const jumlah = cart.reduce((s, i) => s + Number(i.price) * Number(i.qty), 0);
+
+    try {
+      const result = await postToApi({ nama, telefon, alamat, barang, jumlah });
+      if (!result.ok) throw new Error(result.error || "Failed to create order.");
+
+      currentOrderId = result.orderId;
+      localStorage.setItem(LAST_ORDER_KEY, currentOrderId);
+      if (orderIdEl) orderIdEl.textContent = currentOrderId;
+      if (totalEl) totalEl.textContent = formatRM(jumlah);
+      if (statusEl) statusEl.textContent = `Status: ${normalizeStatus(result.status)}`;
+      backdrop.hidden = false;
+      saveCart([]);
+      renderCheckoutCart();
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `Error: ${err.message}`;
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  });
+
+  paidBtn?.addEventListener("click", async () => {
+    if (!currentOrderId) return;
+    paidBtn.disabled = true;
+    try {
+      const result = await postToApi({ action: "paid", orderId: currentOrderId });
+      if (!result.ok) throw new Error(result.error || "Update failed.");
+      const nextStatus = normalizeStatus(result.status || STATUS_PAID);
+      if (statusEl) statusEl.textContent = `Status updated: ${nextStatus}.`;
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `Error: ${err.message}`;
+    } finally {
+      paidBtn.disabled = false;
+    }
+  });
+
+  refreshBtn?.addEventListener("click", async () => {
+    if (!currentOrderId) return;
+    refreshBtn.disabled = true;
+    try {
+      const data = await fetchOrderJsonp(currentOrderId);
+      if (!data.ok) throw new Error(data.error || "Order not found.");
+      const nextStatus = normalizeStatus(data.status);
+      if (statusEl) statusEl.textContent = `Status: ${nextStatus}.`;
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `Error: ${err.message}`;
+    } finally {
+      refreshBtn.disabled = false;
+    }
+  });
+
+  closeBtn?.addEventListener("click", () => {
+    backdrop.hidden = true;
+  });
+}
+
+function initOrderLookup() {
+  const input = document.getElementById("orderLookupInput");
+  const btn = document.getElementById("orderLookupBtn");
+  const resultEl = document.getElementById("orderLookupResult");
+  if (!input || !btn || !resultEl) return;
+
+  const savedId = localStorage.getItem(LAST_ORDER_KEY) || "";
+  if (savedId && !input.value) input.value = savedId;
+
+  async function lookup() {
+    const orderId = input.value.trim();
+    if (!orderId) {
+      resultEl.textContent = "Please enter an Order ID.";
+      return;
+    }
+    btn.disabled = true;
+    resultEl.textContent = "Checking...";
+    try {
+      const data = await fetchOrderJsonp(orderId);
+      if (!data.ok) {
+        resultEl.textContent = data.error || "Order not found.";
+        return;
+      }
+      const status = normalizeStatus(data.status);
+      resultEl.textContent = `${data.orderId} — ${data.nama} (${formatRM(data.jumlah)}) | Status: ${status}`;
+    } catch (err) {
+      resultEl.textContent = `Error: ${err.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  btn.addEventListener("click", lookup);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  updateCartCounts();
+  initPromoSlider();
+  renderCatalog();
+  renderProductDetail();
+  renderCheckoutCart();
+  initCheckoutModal();
+  initOrderLookup();
+});
